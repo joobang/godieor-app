@@ -1,6 +1,10 @@
 ## UI-11 · 공개 피드의 어제·오늘·내일 범위 (2026-11-20)
 
 - 홈 피드 조회와 날짜별 달력 이동은 어제·오늘·내일을 사용한다. 오늘 포스터를 먼저, 내일과 어제를 뒤에 둔다. 원본 app `docs/ai/tasks/UI-11-feed-date-window.md`. revision SYNC-2026-11-20-UI-11.
+## APP-UI-12 · OTT 공개 슬롯별 통합 카드 (2026-12-08)
+
+- 같은 콘텐츠 ID·OTT 분류·공개 시각·상태·시장인 일정을 카드 한 장으로 묶고 플랫폼 아이콘을 합친다. 원본 이벤트별 상세 선택은 유지한다. 원본 `docs/ai/tasks/APP-UI-12-ott-platform-card-grouping.md`.
+- 카드 그룹 검사와 unsigned iOS Simulator 빌드 성공. 독립 verifier 결과 및 실기기 UI 확인 대기. PROD-006/GD-006, API·DB 변경 없음.
 
 ## UI-10 · 포스터 중심 홈과 달력·찜 탭 (2026-11-20)
 
