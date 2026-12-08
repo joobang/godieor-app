@@ -112,12 +112,34 @@ struct ReleaseCard: Identifiable {
         let origin: String
     }
 
+    private struct OTTKey: Hashable {
+        let contentId: String
+        let category: String?
+        let time: ReleaseTime
+        let status: String
+        let origin: String
+        let market: String?
+        let venueCountry: String?
+    }
+
+    private enum GroupKey: Hashable {
+        case game(GameKey)
+        case ott(OTTKey)
+    }
+
+    private static let serviceOrder = ["netflix", "disney_plus", "tving", "coupang_play"]
+
     private(set) var variants: [ReleaseEvent]
     var event: ReleaseEvent { variants[0] }
     var id: String { event.id }
     var devices: [String] {
         let available = Set(variants.flatMap(\.devices))
         return GamePlatform.supported.filter(available.contains)
+    }
+    var services: [String] {
+        let available = Set(variants.flatMap(\.services))
+        let known = Self.serviceOrder.filter(available.contains)
+        return known + available.subtracting(Self.serviceOrder).sorted()
     }
     var markets: Set<String> { Set(variants.compactMap(\.releaseMarket)) }
     var commonMarket: String? { markets.count == 1 ? markets.first : nil }
@@ -128,19 +150,31 @@ struct ReleaseCard: Identifiable {
 
     static func group(_ events: [ReleaseEvent]) -> [Self] {
         var cards: [Self] = []
-        var indices: [GameKey: Int] = [:]
+        var indices: [GroupKey: Int] = [:]
         for event in events {
-            guard event.kind == "game_release" else {
+            let key: GroupKey
+            if event.kind == "game_release" {
+                guard event.devices.contains(where: GamePlatform.supported.contains) else { continue }
+                guard let contentId = event.contentId, event.time.type != "unknown" else {
+                    cards.append(individual(event))
+                    continue
+                }
+                key = .game(GameKey(contentId: contentId, time: event.time,
+                                    status: event.status, origin: event.dataOrigin))
+            } else if event.kind == "ott_season_premiere" {
+                guard !event.services.isEmpty,
+                      let contentId = event.contentId,
+                      event.time.type != "unknown" else {
+                    cards.append(individual(event))
+                    continue
+                }
+                key = .ott(OTTKey(contentId: contentId, category: event.ottCategory,
+                                  time: event.time, status: event.status, origin: event.dataOrigin,
+                                  market: event.releaseMarket, venueCountry: event.venueCountry))
+            } else {
                 cards.append(individual(event))
                 continue
             }
-            guard event.devices.contains(where: GamePlatform.supported.contains) else { continue }
-            guard let contentId = event.contentId, event.time.type != "unknown" else {
-                cards.append(individual(event))
-                continue
-            }
-            let key = GameKey(contentId: contentId, time: event.time,
-                              status: event.status, origin: event.dataOrigin)
             if let index = indices[key] {
                 cards[index].variants.append(event)
             } else {

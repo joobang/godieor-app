@@ -1001,7 +1001,7 @@ struct ContentView: View {
                                     .multilineTextAlignment(.leading)
                                 if item.kind == "ott_season_premiere" {
                                     HStack(spacing: 5) {
-                                        ForEach(item.services, id: \.self) { service in
+                                        ForEach(card.services, id: \.self) { service in
                                             PlatformIcon(key: service, size: 22)
                                                 .accessibilityLabel(ottName(service))
                                         }
@@ -1202,6 +1202,13 @@ private struct ReleaseCardDetail: View {
     }
 
     private func variantLabel(_ event: ReleaseEvent, index: Int) -> String {
+        if event.kind == "ott_season_premiere" {
+            let label = event.services.map(ottServiceName).joined(separator: ", ")
+            guard !label.isEmpty else { return "일정 \(index + 1)" }
+            let selectedServices = Set(event.services)
+            let sameServices = card.variants.filter { Set($0.services) == selectedServices }.count > 1
+            return sameServices ? "\(label) · 일정 \(index + 1)" : label
+        }
         let label = event.devices.map(gameDeviceLabel).joined(separator: ", ")
         if label.isEmpty { return "일정 \(index + 1)" }
         let sharesDevice = card.variants.filter { $0.devices == event.devices }.count > 1
@@ -1209,6 +1216,16 @@ private struct ReleaseCardDetail: View {
         let market = gameMarketLabel(event.releaseMarket)
         let sameRegion = card.variants.filter { $0.devices == event.devices && $0.releaseMarket == event.releaseMarket }
         return sameRegion.count > 1 ? "\(label) · \(market) · \(index + 1)" : "\(label) · \(market)"
+    }
+
+    private func ottServiceName(_ key: String) -> String {
+        switch key {
+        case "netflix": "넷플릭스"
+        case "disney_plus": "디즈니플러스"
+        case "tving": "티빙"
+        case "coupang_play": "쿠팡플레이"
+        default: key
+        }
     }
 }
 

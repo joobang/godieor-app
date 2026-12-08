@@ -16,7 +16,7 @@ struct PosterFeedCard: View {
     private var event: ReleaseEvent { card.event }
     private var platformNames: [String] {
         if event.kind == "game_release" { return card.devices.map(gameDeviceLabel) }
-        if !event.services.isEmpty { return event.services.map(ottName) }
+        if !card.services.isEmpty { return card.services.map(ottName) }
         return event.kind == "theatrical_release" ? ["극장"] : []
     }
 
@@ -97,8 +97,8 @@ struct PosterFeedCard: View {
         HStack(spacing: 5) {
             if event.kind == "game_release" {
                 ForEach(card.devices, id: \.self) { GamePlatformIcon(device: $0) }
-            } else if !event.services.isEmpty {
-                ForEach(event.services, id: \.self) { key in
+            } else if !card.services.isEmpty {
+                ForEach(card.services, id: \.self) { key in
                     PlatformIcon(key: key, size: 23).accessibilityLabel(ottName(key))
                 }
             } else {
